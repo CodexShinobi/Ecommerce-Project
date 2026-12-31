@@ -1,134 +1,89 @@
+import fs from "fs/promises";
+import mongoose from "mongoose";
 import { v2 as cloudinary } from "cloudinary";
 import productModel from "../models/productModel.js";
 
+const badRequest = (res, message) =>
+  res.status(400).json({ success: false, message });
+
+const parseSizes = (value) => {
+  try {
+    const sizes = JSON.parse(value);
+    return Array.isArray(sizes) && sizes.every((s) => typeof s === "string")
+      ? sizes
+      : [];
+  } catch {
+    return [];
+  }
+};
+
 const addProduct = async (req, res) => {
-    try {
-        console.log("BODY:", req.body);
-        console.log("FILES:", req.files);
+  const files = Object.values(req.files || {}).flat();
 
-        const {
-            name,
-            description,
-            price,
-            category,
-            subCategory,
-            sizes,
-            bestseller
-        } = req.body;
+  try {
+    const { name, description, category, subCategory, bestseller } = req.body;
+    const price = Number(req.body.price);
+    const sizes = parseSizes(req.body.sizes);
 
-        const image1 = req.files.image1 && req.files.image1[0];
-        const image2 = req.files.image2 && req.files.image2[0];
-        const image3 = req.files.image3 && req.files.image3[0];
-        const image4 = req.files.image4 && req.files.image4[0];
-
-        const images = [image1, image2, image3, image4].filter(
-            (item) => item !== undefined
-        );
-
-       const imagesUrl = await Promise.all(
-    images.map(async (item) => {
-
-        try {
-            console.log("Uploading:", item.path);
-
-            const result = await cloudinary.uploader.upload(item.path, {
-                resource_type: "image",
-            });
-
-            console.log("Upload Success:", result);
-
-            return result.secure_url;
-
-        } catch (err) {
-
-            console.log("Full Cloudinary Error:");
-            console.dir(err, { depth: null });
-
-            throw err;
-        }
-
-    })
-);
-        const productData = {
-            name,
-            description,
-            category,
-            price: Number(price),
-            subCategory,
-            bestseller: bestseller === "true",
-            sizes: JSON.parse(sizes),
-            image: imagesUrl,
-            date: Date.now(),
-        };
-
-        console.log(productData);
-
-        const product = new productModel(productData);
-        await product.save();
-
-        res.json({
-            success: true,
-            message: "Product Added",
-        });
-
-    } catch (error) {
-        console.log(error);
-
-        res.json({
-            success: false,
-            message: error.message,
-        });
+    if (!name || !description || !category || !subCategory) {
+      return badRequest(res, "Name, description and category are required.");
     }
+    if (!(price > 0)) return badRequest(res, "Enter a price above zero.");
+    if (sizes.length === 0) return badRequest(res, "Choose at least one size.");
+    if (files.length === 0) return badRequest(res, "Add at least one image.");
+
+    const image = await Promise.all(
+      files.map(async (file) => {
+        const result = await cloudinary.uploader.upload(file.path, {
+          resource_type: "image",
+        });
+        return result.secure_url;
+      })
+    );
+
+    await productModel.create({
+      name,
+      description,
+      category,
+      subCategory,
+      price,
+      sizes,
+      image,
+      bestseller: bestseller === "true",
+      date: Date.now(),
+    });
+
+    res.json({ success: true, message: "Product added" });
+  } finally {
+    await Promise.allSettled(files.map((file) => fs.unlink(file.path)));
+  }
 };
 
 const listProducts = async (req, res) => {
-    try{
-        const products = await productModel.find({});
-        res.json({success:true,products})
-    }catch(error){
-        console.log(error)
-        res.json({success:false,message:error.message})
-    }
+  const products = await productModel.find({}).sort({ date: -1 }).lean();
+  res.json({ success: true, products });
 };
 
 const removeProduct = async (req, res) => {
-    try{
-        await productModel.findByIdAndDelete(req.body.id)
-        res.json({success:true,message:"product removed"})
-    }catch(error){
-        console.log(error)
-        res.json({success:false,message:error.message})
-    }
+  if (!mongoose.isObjectIdOrHexString(req.body.id)) {
+    return badRequest(res, "Unknown product.");
+  }
+  await productModel.findByIdAndDelete(req.body.id);
+  res.json({ success: true, message: "Product removed" });
 };
 
 const singleProduct = async (req, res) => {
-try{
-    const{productId}=req.body 
-        const product=await productModel.findById(productId)
-        res.json({
-            success:true,product
-        })
-    }catch(error){
-        console.log(error)
-        res.json({success:false,message:error.message})
-    }
-}
-export {
-    listProducts,
-    addProduct,
-    removeProduct,
-    singleProduct,
+  const { productId } = req.body;
+  if (!mongoose.isObjectIdOrHexString(productId)) {
+    return badRequest(res, "Unknown product.");
+  }
+  const product = await productModel.findById(productId).lean();
+  if (!product) {
+    return res
+      .status(404)
+      .json({ success: false, message: "Product not found." });
+  }
+  res.json({ success: true, product });
 };
 
-// const listProducts = async (req, res) => {};
-
-// const removeProduct = async (req, res) => {};
-
-// const singleProduct = async (req, res) => {};
-
-// export {
-//     listProducts,
-//     addProduct,
-//     removeProduct,
-//     singleProduct,
-// };
+export { listProducts, addProduct, removeProduct, singleProduct };

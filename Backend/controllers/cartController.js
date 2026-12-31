@@ -1,127 +1,78 @@
+import mongoose from "mongoose";
 import userModel from "../models/userModel.js";
 
-// ==========================
-// Add Product To Cart
-// ==========================
+const MAX_QUANTITY = 10;
+
+const isValidLine = (itemId, size) =>
+  typeof itemId === "string" &&
+  mongoose.isObjectIdOrHexString(itemId) &&
+  typeof size === "string" &&
+  /^[\w -]{1,12}$/.test(size);
+
+const isValidQuantity = (quantity) =>
+  Number.isInteger(quantity) && quantity >= 0 && quantity <= MAX_QUANTITY;
+
+const badRequest = (res) =>
+  res.status(400).json({ success: false, message: "Invalid cart item." });
+
 const addToCart = async (req, res) => {
-  try {
-    const { itemId, size } = req.body;
-    const userId = req.userId;
+  const { itemId, size } = req.body;
+  if (!isValidLine(itemId, size)) return badRequest(res);
 
-    if (!itemId || !size) {
-      return res.json({
-        success: false, 
-        message: "Item ID and Size are required.",
-      });
+  const user = await userModel.findById(req.userId);
+  if (!user) return badRequest(res);
+
+  const current = user.cartData?.[itemId]?.[size] || 0;
+  await userModel.updateOne(
+    { _id: req.userId },
+    {
+      $set: {
+        [`cartData.${itemId}.${size}`]: Math.min(current + 1, MAX_QUANTITY),
+      },
     }
+  );
 
-    const userData = await userModel.findById(userId);
-
-    if (!userData) {
-      return res.json({
-        success: false,
-        message: "User not found.",
-      });
-    }
-
-    let cartData = userData.cartData || {};
-
-    if (cartData[itemId]) {
-      if (cartData[itemId][size]) {
-        cartData[itemId][size] += 1;
-      } else {
-        cartData[itemId][size] = 1;
-      }
-    } else {
-      cartData[itemId] = {};
-      cartData[itemId][size] = 1;
-    }
-
-    await userModel.findByIdAndUpdate(userId, { cartData });
-
-    res.json({
-      success: true,
-      message: "Added To Cart",
-    });
-  } catch (error) {
-    console.log(error);
-
-    res.status(500).json({
-      success: false,
-      message: error.message,
-    });
-  }
+  res.json({ success: true, message: "Added to cart" });
 };
 
-// ==========================
-// Update Cart
-// ==========================
 const updateCart = async (req, res) => {
-  try {
-    const { itemId, size, quantity } = req.body;
-    const userId = req.userId;
-
-    const userData = await userModel.findById(userId);
-
-    if (!userData) {
-      return res.json({
-        success: false,
-        message: "User not found.",
-      });
-    }
-
-    let cartData = userData.cartData || {};
-
-    if (!cartData[itemId]) {
-      cartData[itemId] = {};
-    }
-
-    cartData[itemId][size] = quantity;
-
-    await userModel.findByIdAndUpdate(userId, { cartData });
-
-    res.json({
-      success: true,
-      message: "Cart Updated",
-    });
-  } catch (error) {
-    console.log(error);
-
-    res.status(500).json({
-      success: false,
-      message: error.message,
-    });
+  const { itemId, size, quantity } = req.body;
+  if (!isValidLine(itemId, size) || !isValidQuantity(quantity)) {
+    return badRequest(res);
   }
+
+  const field = `cartData.${itemId}.${size}`;
+  await userModel.updateOne(
+    { _id: req.userId },
+    quantity === 0 ? { $unset: { [field]: "" } } : { $set: { [field]: quantity } }
+  );
+
+  res.json({ success: true, message: "Cart updated" });
 };
 
-// ==========================
-// Get User Cart
-// ==========================
+// Combines the cart built before logging in with the one saved on the account.
+const mergeCart = async (req, res) => {
+  const user = await userModel.findById(req.userId);
+  if (!user) return badRequest(res);
+
+  const cartData = structuredClone(user.cartData || {});
+
+  for (const [itemId, sizes] of Object.entries(req.body.cartData || {})) {
+    for (const [size, quantity] of Object.entries(sizes || {})) {
+      if (!isValidLine(itemId, size) || !isValidQuantity(quantity)) continue;
+      cartData[itemId] ??= {};
+      cartData[itemId][size] = Math.max(cartData[itemId][size] || 0, quantity);
+    }
+  }
+
+  await userModel.updateOne({ _id: req.userId }, { $set: { cartData } });
+  res.json({ success: true, cartData });
+};
+
 const getUserCart = async (req, res) => {
-  try {
-    const userId = req.userId;
-
-    const userData = await userModel.findById(userId);
-
-    if (!userData) {
-      return res.json({
-        success: false,
-        message: "User not found.",
-      });
-    }
-
-    res.json({
-      success: true,
-      cartData: userData.cartData || {},
-    });
-  } catch (error) {
-    console.log(error);
-
-    res.status(500).json({
-      success: false,
-      message: error.message,
-    });
-  }
+  const user = await userModel.findById(req.userId);
+  if (!user) return badRequest(res);
+  res.json({ success: true, cartData: user.cartData || {} });
 };
 
-export { addToCart, updateCart, getUserCart };
+export { addToCart, updateCart, mergeCart, getUserCart };

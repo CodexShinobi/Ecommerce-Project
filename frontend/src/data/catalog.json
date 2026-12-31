@@ -1,0 +1,723 @@
+[
+  {
+    "_id": "sample-floral-off-shoulder-top",
+    "name": "Floral Off-Shoulder Top",
+    "description": "A purple floral print with an elasticated off-shoulder neckline and short puffed sleeves.",
+    "price": 100,
+    "image": [
+      "/products/floral-off-shoulder-top.webp"
+    ],
+    "category": "Women",
+    "subCategory": "Topwear",
+    "sizes": [
+      "S",
+      "M",
+      "L"
+    ],
+    "date": 1717032000000,
+    "bestseller": true
+  },
+  {
+    "_id": "sample-contrast-collar-polo",
+    "name": "Contrast Collar Polo",
+    "description": "A relaxed pink polo with a crisp white collar and dropped shoulders.",
+    "price": 200,
+    "image": [
+      "/products/contrast-collar-polo.webp",
+      "/products/contrast-collar-polo-2.webp",
+      "/products/contrast-collar-polo-3.webp",
+      "/products/contrast-collar-polo-4.webp"
+    ],
+    "category": "Men",
+    "subCategory": "Topwear",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "date": 1718500800000,
+    "bestseller": true
+  },
+  {
+    "_id": "sample-garden-print-dress",
+    "name": "Garden Print Dress",
+    "description": "A light, floaty dress in a soft garden print with puffed sleeves and a tiered hem.",
+    "price": 220,
+    "image": [
+      "/products/garden-print-dress.webp"
+    ],
+    "category": "Kids",
+    "subCategory": "Topwear",
+    "sizes": [
+      "S",
+      "M",
+      "L"
+    ],
+    "date": 1716600000000,
+    "bestseller": true
+  },
+  {
+    "_id": "sample-pink-everyday-tee",
+    "name": "Pink Everyday Tee",
+    "description": "A bright pink short-sleeve tee with a ruffled hem. Easy to match, easy to move in.",
+    "price": 140,
+    "image": [
+      "/products/pink-everyday-tee.webp"
+    ],
+    "category": "Kids",
+    "subCategory": "Topwear",
+    "sizes": [
+      "S",
+      "M",
+      "L"
+    ],
+    "date": 1718068800000,
+    "bestseller": true
+  },
+  {
+    "_id": "sample-slim-navy-chinos",
+    "name": "Slim Navy Chinos",
+    "description": "Slim-cut navy chinos with a clean front and a tapered ankle.",
+    "price": 190,
+    "image": [
+      "/products/slim-navy-chinos.webp"
+    ],
+    "category": "Men",
+    "subCategory": "Bottomwear",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "date": 1719537600000,
+    "bestseller": false
+  },
+  {
+    "_id": "sample-block-stripe-rugby-shirt",
+    "name": "Block Stripe Rugby Shirt",
+    "description": "A cream rugby shirt with a wide green chest stripe and a buttoned collar.",
+    "price": 140,
+    "image": [
+      "/products/block-stripe-rugby-shirt.webp"
+    ],
+    "category": "Men",
+    "subCategory": "Topwear",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "date": 1717636800000,
+    "bestseller": true
+  },
+  {
+    "_id": "sample-flutter-sleeve-top",
+    "name": "Flutter Sleeve Top",
+    "description": "A pale blue top with flutter sleeves, a tie front and small embroidered flowers.",
+    "price": 100,
+    "image": [
+      "/products/flutter-sleeve-top.webp"
+    ],
+    "category": "Kids",
+    "subCategory": "Topwear",
+    "sizes": [
+      "S",
+      "M",
+      "L"
+    ],
+    "date": 1719105600000,
+    "bestseller": false
+  },
+  {
+    "_id": "sample-utility-cargo-joggers",
+    "name": "Utility Cargo Joggers",
+    "description": "Grey cargo joggers with zipped thigh pockets, a drawcord waist and cuffed ankles.",
+    "price": 110,
+    "image": [
+      "/products/utility-cargo-joggers.webp"
+    ],
+    "category": "Men",
+    "subCategory": "Bottomwear",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "date": 1717204800000,
+    "bestseller": false
+  },
+  {
+    "_id": "sample-raglan-sleeve-tee",
+    "name": "Raglan Sleeve Tee",
+    "description": "A sand tee with contrast burgundy raglan sleeves and a small chest print.",
+    "price": 120,
+    "image": [
+      "/products/raglan-sleeve-tee.webp"
+    ],
+    "category": "Men",
+    "subCategory": "Topwear",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "date": 1718673600000,
+    "bestseller": false
+  },
+  {
+    "_id": "sample-plain-white-tee",
+    "name": "Plain White Tee",
+    "description": "The white crew-neck tee: plain, fitted, and good under everything.",
+    "price": 150,
+    "image": [
+      "/products/plain-white-tee.webp"
+    ],
+    "category": "Men",
+    "subCategory": "Topwear",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "date": 1716772800000,
+    "bestseller": true
+  },
+  {
+    "_id": "sample-sky-blue-relaxed-shirt",
+    "name": "Sky Blue Relaxed Shirt",
+    "description": "A loose sky blue shirt with an open collar and short cuffed sleeves.",
+    "price": 130,
+    "image": [
+      "/products/sky-blue-relaxed-shirt.webp"
+    ],
+    "category": "Women",
+    "subCategory": "Topwear",
+    "sizes": [
+      "S",
+      "M",
+      "L"
+    ],
+    "date": 1718241600000,
+    "bestseller": true
+  },
+  {
+    "_id": "sample-navy-short-sleeve-shirt",
+    "name": "Navy Short-Sleeve Shirt",
+    "description": "A navy button-up shirt with a chest pocket. Wear it open over a tee or buttoned.",
+    "price": 160,
+    "image": [
+      "/products/navy-short-sleeve-shirt.webp"
+    ],
+    "category": "Kids",
+    "subCategory": "Topwear",
+    "sizes": [
+      "S",
+      "M",
+      "L"
+    ],
+    "date": 1719710400000,
+    "bestseller": false
+  },
+  {
+    "_id": "sample-stripe-waist-track-pants",
+    "name": "Stripe Waist Track Pants",
+    "description": "Blue track pants with a striped rib waistband and a cropped, tapered leg.",
+    "price": 140,
+    "image": [
+      "/products/stripe-waist-track-pants.webp"
+    ],
+    "category": "Men",
+    "subCategory": "Bottomwear",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "date": 1717809600000,
+    "bestseller": false
+  },
+  {
+    "_id": "sample-textured-cotton-top",
+    "name": "Textured Cotton Top",
+    "description": "An off-white top with a fine texture, round neck and gathered short sleeves.",
+    "price": 170,
+    "image": [
+      "/products/textured-cotton-top.webp"
+    ],
+    "category": "Kids",
+    "subCategory": "Topwear",
+    "sizes": [
+      "S",
+      "M",
+      "L"
+    ],
+    "date": 1719278400000,
+    "bestseller": false
+  },
+  {
+    "_id": "sample-black-training-joggers",
+    "name": "Black Training Joggers",
+    "description": "Black tapered joggers with a graphic side panel and an elasticated waist.",
+    "price": 150,
+    "image": [
+      "/products/black-training-joggers.webp"
+    ],
+    "category": "Men",
+    "subCategory": "Bottomwear",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "date": 1717377600000,
+    "bestseller": false
+  },
+  {
+    "_id": "sample-goal-goal-goal-tee",
+    "name": "Goal Goal Goal Tee",
+    "description": "A white tee with a triple goal print, for match days and every other day.",
+    "price": 180,
+    "image": [
+      "/products/goal-goal-goal-tee.webp"
+    ],
+    "category": "Kids",
+    "subCategory": "Topwear",
+    "sizes": [
+      "S",
+      "M",
+      "L"
+    ],
+    "date": 1718846400000,
+    "bestseller": false
+  },
+  {
+    "_id": "sample-black-active-tee",
+    "name": "Black Active Tee",
+    "description": "A plain black tee with raglan sleeves and an easy fit for sport.",
+    "price": 160,
+    "image": [
+      "/products/black-active-tee.webp"
+    ],
+    "category": "Kids",
+    "subCategory": "Topwear",
+    "sizes": [
+      "S",
+      "M",
+      "L"
+    ],
+    "date": 1716945600000,
+    "bestseller": false
+  },
+  {
+    "_id": "sample-leaf-print-wide-pants",
+    "name": "Leaf Print Wide Pants",
+    "description": "Wide-leg pants in a black and white leaf print with side pockets.",
+    "price": 190,
+    "image": [
+      "/products/leaf-print-wide-pants.webp"
+    ],
+    "category": "Women",
+    "subCategory": "Bottomwear",
+    "sizes": [
+      "S",
+      "M",
+      "L"
+    ],
+    "date": 1718414400000,
+    "bestseller": true
+  },
+  {
+    "_id": "sample-burgundy-zip-fleece",
+    "name": "Burgundy Zip Fleece",
+    "description": "A burgundy zip-front fleece with a stand collar and two hand pockets.",
+    "price": 170,
+    "image": [
+      "/products/burgundy-zip-fleece.webp"
+    ],
+    "category": "Women",
+    "subCategory": "Winterwear",
+    "sizes": [
+      "S",
+      "M",
+      "L"
+    ],
+    "date": 1719883200000,
+    "bestseller": true
+  },
+  {
+    "_id": "sample-blue-palazzo-pants",
+    "name": "Blue Palazzo Pants",
+    "description": "High-waisted palazzo pants in deep blue with an elasticated waist.",
+    "price": 200,
+    "image": [
+      "/products/blue-palazzo-pants.webp"
+    ],
+    "category": "Women",
+    "subCategory": "Bottomwear",
+    "sizes": [
+      "S",
+      "M",
+      "L"
+    ],
+    "date": 1717982400000,
+    "bestseller": false
+  },
+  {
+    "_id": "sample-red-sleeveless-jersey",
+    "name": "Red Sleeveless Jersey",
+    "description": "A bright red sleeveless jersey with a bold chest print.",
+    "price": 180,
+    "image": [
+      "/products/red-sleeveless-jersey.webp"
+    ],
+    "category": "Kids",
+    "subCategory": "Topwear",
+    "sizes": [
+      "S",
+      "M",
+      "L"
+    ],
+    "date": 1719451200000,
+    "bestseller": false
+  },
+  {
+    "_id": "sample-orchid-cropped-sweatshirt",
+    "name": "Orchid Cropped Sweatshirt",
+    "description": "A boxy orchid sweatshirt with short sleeves and a small slogan print.",
+    "price": 190,
+    "image": [
+      "/products/orchid-cropped-sweatshirt.webp"
+    ],
+    "category": "Kids",
+    "subCategory": "Topwear",
+    "sizes": [
+      "S",
+      "M",
+      "L"
+    ],
+    "date": 1717550400000,
+    "bestseller": false
+  },
+  {
+    "_id": "sample-light-wash-denim-jacket",
+    "name": "Light Wash Denim Jacket",
+    "description": "A cropped denim jacket in a light wash with button cuffs and chest pockets.",
+    "price": 220,
+    "image": [
+      "/products/light-wash-denim-jacket.webp"
+    ],
+    "category": "Women",
+    "subCategory": "Winterwear",
+    "sizes": [
+      "S",
+      "M",
+      "L"
+    ],
+    "date": 1719019200000,
+    "bestseller": true
+  },
+  {
+    "_id": "sample-marigold-puffer-jacket",
+    "name": "Marigold Puffer Jacket",
+    "description": "A lightly padded marigold jacket with a stand collar and a full zip.",
+    "price": 230,
+    "image": [
+      "/products/marigold-puffer-jacket.webp"
+    ],
+    "category": "Men",
+    "subCategory": "Winterwear",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "date": 1717118400000,
+    "bestseller": true
+  },
+  {
+    "_id": "sample-grey-v-neck-tee",
+    "name": "Grey V-Neck Tee",
+    "description": "A soft grey tee with a V-neck and a relaxed, slightly longer fit.",
+    "price": 260,
+    "image": [
+      "/products/grey-v-neck-tee.webp"
+    ],
+    "category": "Women",
+    "subCategory": "Topwear",
+    "sizes": [
+      "S",
+      "M",
+      "L"
+    ],
+    "date": 1718587200000,
+    "bestseller": false
+  },
+  {
+    "_id": "sample-blush-padded-jacket",
+    "name": "Blush Padded Jacket",
+    "description": "A blush padded jacket with a high, printed-lining collar and zip pockets.",
+    "price": 270,
+    "image": [
+      "/products/blush-padded-jacket.webp"
+    ],
+    "category": "Women",
+    "subCategory": "Winterwear",
+    "sizes": [
+      "S",
+      "M",
+      "L"
+    ],
+    "date": 1716686400000,
+    "bestseller": false
+  },
+  {
+    "_id": "sample-fine-print-shirt",
+    "name": "Fine Print Shirt",
+    "description": "An off-white shirt covered in a fine print, with roll-up sleeves.",
+    "price": 260,
+    "image": [
+      "/products/fine-print-shirt.webp"
+    ],
+    "category": "Men",
+    "subCategory": "Topwear",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "date": 1718155200000,
+    "bestseller": false
+  },
+  {
+    "_id": "sample-hooded-black-gilet",
+    "name": "Hooded Black Gilet",
+    "description": "A sleeveless black gilet with a hood, full zip and deep pockets.",
+    "price": 290,
+    "image": [
+      "/products/hooded-black-gilet.webp"
+    ],
+    "category": "Men",
+    "subCategory": "Winterwear",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "date": 1719624000000,
+    "bestseller": false
+  },
+  {
+    "_id": "sample-navy-graphic-tee",
+    "name": "Navy Graphic Tee",
+    "description": "A navy crew-neck tee with a small graphic print at the side.",
+    "price": 270,
+    "image": [
+      "/products/navy-graphic-tee.webp"
+    ],
+    "category": "Men",
+    "subCategory": "Topwear",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "date": 1717723200000,
+    "bestseller": false
+  },
+  {
+    "_id": "sample-classic-kids-jeans",
+    "name": "Classic Kids Jeans",
+    "description": "Mid-blue jeans with an elasticated back waist that grows with them.",
+    "price": 280,
+    "image": [
+      "/products/classic-kids-jeans.webp"
+    ],
+    "category": "Kids",
+    "subCategory": "Bottomwear",
+    "sizes": [
+      "S",
+      "M",
+      "L"
+    ],
+    "date": 1719192000000,
+    "bestseller": false
+  },
+  {
+    "_id": "sample-coral-zip-jacket",
+    "name": "Coral Zip Jacket",
+    "description": "A lightweight coral jacket with a stand collar and a relaxed cut.",
+    "price": 310,
+    "image": [
+      "/products/coral-zip-jacket.webp"
+    ],
+    "category": "Women",
+    "subCategory": "Winterwear",
+    "sizes": [
+      "S",
+      "M",
+      "L"
+    ],
+    "date": 1717291200000,
+    "bestseller": false
+  },
+  {
+    "_id": "sample-colour-block-puffer",
+    "name": "Colour Block Puffer",
+    "description": "A padded jacket in olive and grey blocks with a hood and zip pockets.",
+    "price": 290,
+    "image": [
+      "/products/colour-block-puffer.webp"
+    ],
+    "category": "Men",
+    "subCategory": "Winterwear",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "date": 1718760000000,
+    "bestseller": false
+  },
+  {
+    "_id": "sample-midnight-bomber-jacket",
+    "name": "Midnight Bomber Jacket",
+    "description": "A dark navy bomber with a stand collar and a smooth, suede-like finish.",
+    "price": 320,
+    "image": [
+      "/products/midnight-bomber-jacket.webp"
+    ],
+    "category": "Men",
+    "subCategory": "Winterwear",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "date": 1716859200000,
+    "bestseller": false
+  },
+  {
+    "_id": "sample-pink-leaf-joggers",
+    "name": "Pink Leaf Joggers",
+    "description": "Soft pink joggers with a tonal leaf print and a drawcord waist.",
+    "price": 300,
+    "image": [
+      "/products/pink-leaf-joggers.webp"
+    ],
+    "category": "Kids",
+    "subCategory": "Bottomwear",
+    "sizes": [
+      "S",
+      "M",
+      "L"
+    ],
+    "date": 1718328000000,
+    "bestseller": false
+  },
+  {
+    "_id": "sample-mid-wash-denim-jacket",
+    "name": "Mid Wash Denim Jacket",
+    "description": "A classic trucker jacket in mid-wash denim with buttoned chest pockets.",
+    "price": 330,
+    "image": [
+      "/products/mid-wash-denim-jacket.webp"
+    ],
+    "category": "Men",
+    "subCategory": "Winterwear",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "date": 1719796800000,
+    "bestseller": false
+  },
+  {
+    "_id": "sample-confetti-dot-leggings",
+    "name": "Confetti Dot Leggings",
+    "description": "Black leggings scattered with tiny confetti dots.",
+    "price": 310,
+    "image": [
+      "/products/confetti-dot-leggings.webp"
+    ],
+    "category": "Kids",
+    "subCategory": "Bottomwear",
+    "sizes": [
+      "S",
+      "M",
+      "L"
+    ],
+    "date": 1717896000000,
+    "bestseller": false
+  },
+  {
+    "_id": "sample-green-wide-leg-pants",
+    "name": "Green Wide-Leg Pants",
+    "description": "Crinkled green wide-leg pants with a tie at the waist.",
+    "price": 340,
+    "image": [
+      "/products/green-wide-leg-pants.webp"
+    ],
+    "category": "Kids",
+    "subCategory": "Bottomwear",
+    "sizes": [
+      "S",
+      "M",
+      "L"
+    ],
+    "date": 1719364800000,
+    "bestseller": false
+  },
+  {
+    "_id": "sample-rose-bomber-jacket",
+    "name": "Rose Bomber Jacket",
+    "description": "A satin-look rose bomber with ribbed cuffs, collar and hem.",
+    "price": 320,
+    "image": [
+      "/products/rose-bomber-jacket.webp"
+    ],
+    "category": "Women",
+    "subCategory": "Winterwear",
+    "sizes": [
+      "S",
+      "M",
+      "L"
+    ],
+    "date": 1717464000000,
+    "bestseller": true
+  },
+  {
+    "_id": "sample-dark-denim-jacket",
+    "name": "Dark Denim Jacket",
+    "description": "A deep indigo denim jacket with a neat fit and contrast stitching.",
+    "price": 350,
+    "image": [
+      "/products/dark-denim-jacket.webp"
+    ],
+    "category": "Men",
+    "subCategory": "Winterwear",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "date": 1718932800000,
+    "bestseller": false
+  }
+]

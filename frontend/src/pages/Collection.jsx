@@ -1,177 +1,107 @@
-import React, { useContext, useMemo, useState, useEffect } from "react";
-import { ShopContext } from "../Context/ShopContext";
-import ProductItem from "../components/ProductItem";
-import Title from "../components/Title";
+import { useSearchParams } from "react-router-dom";
+import { X } from "lucide-react";
+import { useShop } from "../Context/shop";
+import { searchProducts } from "../lib/search";
+import { CATEGORIES, TYPES, TYPE_LABELS } from "../lib/store";
+import ProductGrid from "../components/ProductGrid";
+
+const SORTS = {
+  featured: ["Featured", null],
+  newest: ["Newest", (a, b) => b.date - a.date],
+  "price-low": ["Price, low to high", (a, b) => a.price - b.price],
+  "price-high": ["Price, high to low", (a, b) => b.price - a.price],
+};
 
 const Collection = () => {
-  const { products, search, showSearch } = useContext(ShopContext);
+  const { products, status } = useShop();
+  const [params, setParams] = useSearchParams();
 
-  const [showFilter, setShowFilter] = useState(false);
-  const [category, setCategory] = useState([]);
-  const [subCategory, setSubCategory] = useState([]);
-  const [sortType, setSortType] = useState("relevant");
+  const category = params.get("category");
+  const type = params.get("type");
+  const query = params.get("q") || "";
+  const sort = SORTS[params.get("sort")] ? params.get("sort") : "featured";
 
-  useEffect(() => {
-    window.scrollTo(0, 0);
-  }, []);
-
-  const toggleCategory = (value) => {
-    setCategory((prev) =>
-      prev.includes(value)
-        ? prev.filter((item) => item !== value)
-        : [...prev, value]
-    );
+  // Filters live in the URL, so results can be shared and Back works. Reading
+  // the address bar keeps two quick changes from overwriting each other.
+  const setParam = (key, value) => {
+    const next = new URLSearchParams(window.location.search);
+    if (value) next.set(key, value);
+    else next.delete(key);
+    setParams(next, { preventScrollReset: true });
   };
 
-  const toggleSubCategory = (value) => {
-    setSubCategory((prev) =>
-      prev.includes(value)
-        ? prev.filter((item) => item !== value)
-        : [...prev, value]
-    );
-  };
+  let results = query ? searchProducts(products, query) : [...products];
+  if (category) results = results.filter((p) => p.category === category);
+  if (type) results = results.filter((p) => p.subCategory === type);
+  if (SORTS[sort][1]) results.sort(SORTS[sort][1]);
 
-  const filteredProducts = useMemo(() => {
-    let items = [...products];
+  const loading = products.length === 0 && status === "loading";
+  const typeLabel = TYPE_LABELS[type];
+  const heading = query
+    ? `Results for “${query}”`
+    : category && typeLabel
+      ? `${category}: ${typeLabel.toLowerCase()}`
+      : category || typeLabel || "All clothing";
 
-    // Search
-    if (showSearch && search.trim() !== "") {
-      items = items.filter((item) =>
-        item.name.toLowerCase().includes(search.toLowerCase())
-      );
-    }
-
-    // Category
-    if (category.length > 0) {
-      items = items.filter((item) =>
-        category.includes(item.category)
-      );
-    }
-
-    // Sub Category
-    if (subCategory.length > 0) {
-      items = items.filter((item) =>
-        subCategory.includes(item.subCategory)
-      );
-    }
-
-    // Sorting
-    switch (sortType) {
-      case "low-high":
-        items.sort((a, b) => a.price - b.price);
-        break;
-
-      case "high-low":
-        items.sort((a, b) => b.price - a.price);
-        break;
-
-      case "latest":
-        items.sort(
-          (a, b) => new Date(b.date || 0) - new Date(a.date || 0)
-        );
-        break;
-
-      default:
-        break;
-    }
-
-    return items;
-  }, [
-    products,
-    search,
-    showSearch,
-    category,
-    subCategory,
-    sortType,
-  ]);
+  const chip = (key, value, label, active) => (
+    <button
+      key={value}
+      type="button"
+      className="chip"
+      aria-pressed={active === value}
+      onClick={() => setParam(key, active === value ? null : value)}
+    >
+      {label}
+    </button>
+  );
 
   return (
-    <div className="flex flex-col sm:flex-row gap-8 pt-10 border-t">
-      {/* Filters */}
-      <aside className="min-w-60">
-        <button
-          onClick={() => setShowFilter(!showFilter)}
-          className="sm:hidden border px-4 py-2 rounded mb-4"
-        >
-          Filters
-        </button>
+    <div className="shell pt-10 lg:pt-14">
+      <title>{`${heading} | Forever`}</title>
+      <div className="flex items-baseline justify-between gap-4">
+        <h1 className="title">{heading}</h1>
+        <p aria-live="polite" className="shrink-0 text-soft">
+          {!loading && `${results.length} ${results.length === 1 ? "item" : "items"}`}
+        </p>
+      </div>
 
-        <div className={`${showFilter ? "block" : "hidden"} sm:block`}>
-          {/* Category */}
-          <div className="border p-4 mb-5">
-            <h3 className="font-semibold mb-3">Categories</h3>
-
-            {["Men", "Women", "Kids"].map((item) => (
-              <label
-                key={item}
-                className="flex items-center gap-2 mb-2 cursor-pointer"
-              >
-                <input
-                  type="checkbox"
-                  checked={category.includes(item)}
-                  onChange={() => toggleCategory(item)}
-                />
-                {item}
-              </label>
-            ))}
-          </div>
-
-          {/* Sub Category */}
-          <div className="border p-4">
-            <h3 className="font-semibold mb-3">Sub Categories</h3>
-
-            {["Topwear", "Bottomwear", "Winterwear"].map((item) => (
-              <label
-                key={item}
-                className="flex items-center gap-2 mb-2 cursor-pointer"
-              >
-                <input
-                  type="checkbox"
-                  checked={subCategory.includes(item)}
-                  onChange={() => toggleSubCategory(item)}
-                />
-                {item}
-              </label>
-            ))}
-          </div>
+      <div className="sticky top-16 z-20 -mx-4 mt-6 flex flex-col gap-3 bg-white px-4 py-3 sm:-mx-6 sm:px-6 lg:top-[72px] lg:mx-0 lg:flex-row lg:items-center lg:justify-between lg:px-0">
+        <div className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0" role="group" aria-label="Filters">
+          {CATEGORIES.map((name) => chip("category", name, name, category))}
+          <span className="mx-1 w-px shrink-0 bg-line" />
+          {TYPES.map((name) => chip("type", name, TYPE_LABELS[name], type))}
+          {query && (
+            <button type="button" className="chip gap-1.5" onClick={() => setParam("q", null)}>
+              Clear search <X size={15} />
+            </button>
+          )}
         </div>
-      </aside>
-
-      {/* Products */}
-      <section className="flex-1">
-        <div className="flex justify-between items-center mb-6">
-          <Title text1="ALL" text2="COLLECTIONS" />
-
+        <label className="flex items-center gap-2 text-sm">
+          <span className="text-soft">Sort by</span>
           <select
-            value={sortType}
-            onChange={(e) => setSortType(e.target.value)}
-            className="border px-3 py-2 rounded outline-none"
+            value={sort}
+            onChange={(event) => setParam("sort", event.target.value === "featured" ? null : event.target.value)}
+            className="min-h-11 cursor-pointer bg-transparent pr-2 font-semibold"
           >
-            <option value="relevant">Sort by: Relevant</option>
-            <option value="latest">Latest</option>
-            <option value="low-high">Price: Low to High</option>
-            <option value="high-low">Price: High to Low</option>
+            {Object.entries(SORTS).map(([value, [label]]) => (
+              <option key={value} value={value}>{label}</option>
+            ))}
           </select>
-        </div>
+        </label>
+      </div>
 
-        {filteredProducts.length === 0 ? (
-          <div className="text-center py-16 text-gray-500">
-            No products found.
+      <div key={params.toString()} className="fade-up mt-4">
+        {!loading && results.length === 0 ? (
+          <div className="py-20">
+            <p className="text-xl font-semibold">No clothes match these filters.</p>
+            <button type="button" className="btn-line mt-5" onClick={() => setParams({})}>
+              Show all clothing
+            </button>
           </div>
         ) : (
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-            {filteredProducts.map((item) => (
-              <ProductItem
-                key={item._id}
-                id={item._id}
-                image={item.image}
-                name={item.name}
-                price={item.price}
-              />
-            ))}
-          </div>
+          <ProductGrid products={results} loading={loading} count={12} eager={4} />
         )}
-      </section>
+      </div>
     </div>
   );
 };

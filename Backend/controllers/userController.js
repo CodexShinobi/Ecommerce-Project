@@ -1,157 +1,81 @@
+import crypto from "crypto";
 import validator from "validator";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import userModel from "../models/userModel.js";
 
-const createToken = (id) => {
-    return jwt.sign({ id }, process.env.JWT_SECRET);
-};
+const isText = (...values) =>
+  values.every((value) => typeof value === "string" && value.trim());
+
+const fail = (res, status, message) =>
+  res.status(status).json({ success: false, message });
+
+const createToken = (id) =>
+  jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: "7d" });
 
 const loginUser = async (req, res) => {
-    try {
-        const { email, password } = req.body;
+  const { email, password } = req.body;
 
-        if (!email || !password) {
-            return res.json({
-                success: false,
-                message: "Email and Password are required"
-            });
-        }
+  if (!isText(email, password)) {
+    return fail(res, 400, "Email and password are required.");
+  }
 
-        const user = await userModel.findOne({ email });
+  const user = await userModel.findOne({ email: email.trim() });
+  const isMatch = user && (await bcrypt.compare(password, user.password));
 
-        if (!user) {
-            return res.json({
-                success: false,
-                message: "User doesn't exist"
-            });
-        }
+  if (!isMatch) return fail(res, 401, "Email or password is incorrect.");
 
-        const isMatch = await bcrypt.compare(password, user.password);
-
-        if (isMatch) {
-            const token = createToken(user._id);
-            res.json({ success: true, token });
-        } else {
-            res.json({
-                success: false,
-                message: "Invalid credentials"
-            });
-        }
-
-    } catch (error) {
-        console.log(error);
-        res.json({
-            success: false,
-            message: error.message
-        });
-    }
+  res.json({ success: true, token: createToken(user._id) });
 };
 
 const registerUser = async (req, res) => {
-    try {
-        const { name, email, password } = req.body;
+  const { name, email, password } = req.body;
 
-        if (!name || !email || !password) {
-            return res.json({
-                success: false,
-                message: "All fields are required"
-            });
-        }
+  if (!isText(name, email, password)) {
+    return fail(res, 400, "All fields are required.");
+  }
+  if (!validator.isEmail(email.trim())) {
+    return fail(res, 400, "Please enter a valid email.");
+  }
+  if (password.length < 8) {
+    return fail(res, 400, "Use a password with at least 8 characters.");
+  }
 
-        const exists = await userModel.findOne({ email });
-
-        if (exists) {
-            return res.json({
-                success: false,
-                message: "User already exists"
-            });
-        }
-
-        if (!validator.isEmail(email)) {
-            return res.json({
-                success: false,
-                message: "Please enter a valid email"
-            });
-        }
-
-        if (password.length < 8) {
-            return res.json({
-                success: false,
-                message: "Please enter a strong password"
-            });
-        }
-
-        const salt = await bcrypt.genSalt(10);
-        const hashedPassword = await bcrypt.hash(password, salt);
-
-        const newUser = new userModel({
-            name,
-            email,
-            password: hashedPassword
-        });
-
-        const user = await newUser.save();
-        const token = createToken(user._id);
-
-        res.json({
-            success: true,
-            token
-        });
-
-    } catch (error) {
-        console.log(error);
-        res.json({
-            success: false,
-            message: error.message
-        });
-    }
+  try {
+    const user = await userModel.create({
+      name: name.trim().slice(0, 100),
+      email: email.trim(),
+      password: await bcrypt.hash(password, 10),
+    });
+    res.json({ success: true, token: createToken(user._id) });
+  } catch (error) {
+    if (error.code !== 11000) throw error;
+    fail(res, 409, "An account with this email already exists.");
+  }
 };
 
-// const adminLogin = async (req, res) => {
-//     try{
-//         const {email,password}=req.body
-//         if(email=== process.env.ADMIN_EMAIL && password === process.env.ADMIN_PASSWORD){
-//             const token = jwt.sign(email+password,process.env.JWT_SECRET);
-//             res.json({success:true,token})
-//         }
-//     }catch(error){
-//         console.log(error);
-//         res.json({success:false,message:error.message})
+const sameText = (a, b) => {
+  const hash = (value) => crypto.createHash("sha256").update(value).digest();
+  return crypto.timingSafeEqual(hash(a), hash(b));
+};
 
-//     }
-// }
 const adminLogin = async (req, res) => {
-    try {
-        const { email, password } = req.body;
+  const { email, password } = req.body;
+  const { ADMIN_EMAIL, ADMIN_PASSWORD, JWT_SECRET } = process.env;
 
-        if (
-            email === process.env.ADMIN_EMAIL &&
-            password === process.env.ADMIN_PASSWORD
-        ) {
-            const token = jwt.sign(
-                email + password,
-                process.env.JWT_SECRET
-            );
+  const isAdmin =
+    ADMIN_EMAIL &&
+    ADMIN_PASSWORD &&
+    isText(email, password) &&
+    sameText(email, ADMIN_EMAIL) &&
+    sameText(password, ADMIN_PASSWORD);
 
-            return res.json({
-                success: true,
-                token,
-            });
-        } else {
-            return res.json({
-                success: false,
-                message: "Invalid Admin Credentials",
-            });
-        }
-    } catch (error) {
-        console.log(error);
+  if (!isAdmin) return fail(res, 401, "Invalid admin credentials.");
 
-        return res.json({
-            success: false,
-            message: error.message,
-        });
-    }
+  res.json({
+    success: true,
+    token: jwt.sign({ role: "admin", email }, JWT_SECRET, { expiresIn: "12h" }),
+  });
 };
 
 export { loginUser, registerUser, adminLogin };

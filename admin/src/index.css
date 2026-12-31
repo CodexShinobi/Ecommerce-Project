@@ -1,18 +1,35 @@
-@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@100..900&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-*{
-    font-family: "Outfit", sans-serif;
+@layer base {
+  body {
+    @apply bg-mist text-ink antialiased;
+    font-family: system-ui, "Segoe UI", sans-serif;
+  }
+  h1 {
+    @apply text-2xl font-bold tracking-tight;
+  }
+  :focus-visible {
+    outline: 2px solid theme("colors.ink");
+    outline-offset: 2px;
+  }
 }
-select,input,textarea{
-    border: 1px solid #c2c2c2;
-    outline-color:#c586A5;
-    border-radius:4px ;
+
+@layer components {
+  .field {
+    @apply w-full rounded-lg border border-[#8b8792] bg-white px-3 py-2.5 outline-none focus:border-ink focus:shadow-[0_0_0_1px_theme(colors.ink)];
+  }
+  .btn {
+    @apply inline-flex min-h-11 items-center justify-center rounded-full bg-ink px-6 font-semibold text-white transition hover:bg-marigold hover:text-ink active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50;
+  }
+  .card {
+    @apply rounded-xl border border-line bg-white;
+  }
 }
-.active{
-    background-color: #ffebf5;
-    border-color: #c586c5;
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
 }

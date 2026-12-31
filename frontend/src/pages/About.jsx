@@ -1,94 +1,41 @@
-import React from "react";
-import { assets } from "../assets/assets";
-import Title from "../components/Title";
-import NewsletterBox from "../components/NewsletterBox";
+import { Link } from "react-router-dom";
+import { editorial } from "../lib/image";
 
-const About = () => {
-  return (
-    <div>
-      {/* Page Title */}
-      <div className="text-2xl text-center pt-8 border-t">
-        <Title text1="ABOUT" text2="US" />
-      </div>
+const POINTS = [
+  ["One shop for the family", "Women's, men's and kids' clothing in the same place, on the same order, with one delivery fee."],
+  ["Clothes you'll reach for", "Tees, shirts, trousers and jackets that are easy to pair with what you already own."],
+  ["Simple to send back", "Returns and exchanges are open for 7 days after your order arrives."],
+];
 
-      {/* About Section */}
-      <div className="my-12 flex flex-col md:flex-row gap-12 items-center">
+const About = () => (
+  <>
+    <title>About | Forever</title>
+    <div className="shell pt-10 lg:pt-14">
+      <h1 className="max-w-4xl text-4xl sm:text-6xl">Good everyday clothes shouldn't be hard to find</h1>
+      <div className="mt-10 overflow-hidden rounded-2xl">
         <img
-          className="w-full md:max-w-[450px] rounded-lg"
-          src={assets.about_img}
-          alt="About Us"
+          {...editorial("store")}
+          sizes="100vw"
+          alt="Rails of dark shirts and jackets in a clothing store with pendant lamps"
+          className="aspect-[4/3] w-full object-cover sm:aspect-[21/9]"
         />
-
-        <div className="flex flex-col justify-center gap-6 md:w-2/4 text-gray-600">
-          <p>
-            Welcome to our online fashion store! We are committed to delivering
-            high-quality clothing and accessories that combine comfort, style,
-            and affordability.
-          </p>
-
-          <p>
-            Our goal is to provide a seamless shopping experience with carefully
-            curated collections for men, women, and kids. We continuously update
-            our catalog to keep up with the latest fashion trends.
-          </p>
-
-          <div>
-            <h3 className="text-xl font-bold text-gray-800 mb-2">
-              Our Mission
-            </h3>
-
-            <p>
-              Our mission is to make online shopping simple, enjoyable, and
-              accessible while providing premium-quality products backed by
-              excellent customer service.
-            </p>
+      </div>
+      <p className="mt-12 max-w-2xl text-xl leading-relaxed lg:text-2xl lg:leading-relaxed">
+        Forever is an online clothing store for women, men and kids. We keep the
+        range focused on comfortable, affordable pieces, and we keep shopping
+        simple: clear prices, a flat delivery fee and people who answer.
+      </p>
+      <div className="mt-16 grid gap-10 border-t border-line pt-10 md:grid-cols-3">
+        {POINTS.map(([title, text]) => (
+          <div key={title}>
+            <h2 className="text-2xl">{title}</h2>
+            <p className="mt-3 text-soft">{text}</p>
           </div>
-        </div>
+        ))}
       </div>
-
-      {/* Why Choose Us */}
-      <div className="text-2xl py-4">
-        <Title text1="WHY" text2="CHOOSE US" />
-      </div>
-
-      <div className="flex flex-col md:flex-row text-sm mb-20">
-        <div className="border px-10 md:px-12 py-8 sm:py-16 flex flex-col gap-4">
-          <h4 className="font-semibold text-gray-800">
-            Quality Assurance
-          </h4>
-
-          <p className="text-gray-600">
-            Every product is carefully selected to ensure excellent quality and
-            long-lasting value.
-          </p>
-        </div>
-
-        <div className="border px-10 md:px-12 py-8 sm:py-16 flex flex-col gap-4">
-          <h4 className="font-semibold text-gray-800">
-            Convenience
-          </h4>
-
-          <p className="text-gray-600">
-            Shop anytime, anywhere with a secure checkout and fast delivery
-            process.
-          </p>
-        </div>
-
-        <div className="border px-10 md:px-12 py-8 sm:py-16 flex flex-col gap-4">
-          <h4 className="font-semibold text-gray-800">
-            Customer Satisfaction
-          </h4>
-
-          <p className="text-gray-600">
-            We strive to provide outstanding support and ensure every customer
-            enjoys a smooth shopping experience.
-          </p>
-        </div>
-      </div>
-
-      <NewsletterBox />
+      <Link to="/collection" viewTransition className="btn-ink mt-12">Shop all clothing</Link>
     </div>
-  );
-};
+  </>
+);
 
 export default About;

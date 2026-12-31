@@ -39,6 +39,9 @@ const orderSchema = new mongoose.Schema(
       default: false,
     },
 
+    // Stripe session id or Razorpay order id
+    paymentRef: { type: String, index: true },
+
     date: {
       type: Number,
       required: true,

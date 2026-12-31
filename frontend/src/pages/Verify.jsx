@@ -1,68 +1,46 @@
-import React, { useContext, useEffect } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
-import axios from "axios";
+import { useEffect } from "react";
+import { Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "react-toastify";
-import { ShopContext } from "../Context/ShopContext";
-
+import { useShop } from "../Context/shop";
+import { api } from "../lib/api";
 
 const Verify = () => {
-  const [searchParams] = useSearchParams();
+  const { token, clearCart } = useShop();
+  const [params] = useSearchParams();
   const navigate = useNavigate();
-
-  const {
-    backendUrl,
-    token,
-    setCartItems,
-  } = useContext(ShopContext);
-
-  const success = searchParams.get("success");
-  const orderId = searchParams.get("orderId");
-
-  const verifyPayment = async () => {
-    try {
-      const response = await axios.post(
-        backendUrl + "/api/order/verifyStripe",
-        {
-          success,
-          orderId,
-        },
-        {
-          headers: {
-            token,
-          },
-        }
-      );
-
-      if (response.data.success) {
-        setCartItems({});
-        toast.success("Payment Successful");
-        navigate("/orders");
-      } else {
-        toast.error(response.data.message);
-        navigate("/cart");
-      }
-    } catch (error) {
-      console.log(error);
-      toast.error(error.response?.data?.message || error.message);
-      navigate("/cart");
-    }
-  };
+  const orderId = params.get("orderId");
 
   useEffect(() => {
-    if (token) {
-      verifyPayment();
-    }
-  }, [token]);
+    if (!token || !orderId) return;
+    let active = true;
+
+    api("/order/verifyStripe", { body: { orderId }, token })
+      .then(() => {
+        if (!active) return;
+        clearCart();
+        toast.success("Payment received. Thank you!");
+        navigate("/orders", { replace: true });
+      })
+      .catch((error) => {
+        if (!active) return;
+        toast.error(error.message);
+        navigate("/cart", { replace: true });
+      });
+
+    return () => {
+      active = false;
+    };
+    // Runs once per order; the callbacks only wrap state setters.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [token, orderId]);
+
+  if (!orderId) return <Navigate to="/" replace />;
+  if (!token) return <Navigate to="/login?next=/orders" replace />;
 
   return (
-    <div className="min-h-[70vh] flex items-center justify-center">
-      <div className="text-center">
-        <div className="w-12 h-12 border-4 border-gray-300 border-t-black rounded-full animate-spin mx-auto"></div>
-
-        <p className="mt-5 text-lg font-medium">
-          Verifying Payment...
-        </p>
-      </div>
+    <div role="status" className="shell flex items-center gap-4 py-28 text-xl font-semibold">
+      <span className="h-7 w-7 animate-spin rounded-full border-4 border-line border-t-ink" />
+      Checking your payment
     </div>
   );
 };

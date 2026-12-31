@@ -1,53 +1,35 @@
-import React from "react";
-import Title from "../components/Title";
-import { assets } from "../assets/assets";
+import { Mail, MapPin, Phone } from "lucide-react";
+import { editorial } from "../lib/image";
+import { STORE } from "../lib/store";
 
-const Contact = () => {
-  return (
-    <div>
-      <div className="text-2xl text-center pt-10 border-t">
-        <Title text1="CONTACT" text2="US" />
-      </div>
-
-      <div className="my-10 flex flex-col md:flex-row gap-10 mb-28">
-        <img
-          className="w-full md:max-w-[480px]"
-          src={assets.contact_img}
-          alt="Contact"
-        />
-
-        <div className="flex flex-col justify-center items-start gap-6">
-          <p className="font-semibold text-xl text-gray-600">
-            Our Store
-          </p>
-
-          <p className="text-gray-500">
-            54709 Willms Station
-            <br />
-            Suite 350, Washington, USA
-          </p>
-
-          <p className="text-gray-500">
-            Tel: (415) 555-0132
-            <br />
-            Email: admin@forever.com
-          </p>
-
-          <p className="font-semibold text-xl text-gray-600">
-            Careers at Forever
-          </p>
-
-          <p className="text-gray-500">
-            Learn more about our teams and job openings.
-          </p>
-
-          <button className="border border-black px-8 py-4 text-sm hover:bg-black hover:text-white transition-all duration-500">
-            Explore Jobs
-          </button>
-        </div>
-      </div>
+const Contact = () => (
+  <div className="shell grid gap-10 pt-10 lg:grid-cols-2 lg:gap-16 lg:pt-14">
+    <title>Contact | Forever</title>
+    <div className="self-center">
+      <h1 className="text-4xl sm:text-6xl">Talk to us</h1>
+      <p className="mt-5 max-w-md text-lg text-soft">
+        Questions about sizing, an order or a return? We answer {STORE.hours}.
+      </p>
+      <address className="mt-10 border-t border-line text-lg not-italic">
+        <a href={`mailto:${STORE.email}`} className="flex items-center gap-4 border-b border-line py-5 font-medium transition-colors hover:bg-mist">
+          <Mail aria-hidden="true" /> {STORE.email}
+        </a>
+        <a href={`tel:${STORE.phone.replace(/\s/g, "")}`} className="flex items-center gap-4 border-b border-line py-5 font-medium transition-colors hover:bg-mist">
+          <Phone aria-hidden="true" /> {STORE.phone}
+        </a>
+        <p className="flex items-start gap-4 border-b border-line py-5">
+          <MapPin aria-hidden="true" className="mt-0.5 shrink-0" />
+          <span>{STORE.address.map((line) => <span key={line} className="block">{line}</span>)}</span>
+        </p>
+      </address>
     </div>
-  );
-};
+    <img
+      {...editorial("knitwear")}
+      sizes="(min-width: 1024px) 50vw, 100vw"
+      alt="Cream and brown knitwear on a wooden rail beside dried pampas grass"
+      className="aspect-square w-full rounded-2xl object-cover"
+    />
+  </div>
+);
 
 export default Contact;

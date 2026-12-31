@@ -1,58 +1,64 @@
-import React from "react";
-import { assets } from "../assets/assets";
+import { Link } from "react-router-dom";
+import { CATEGORIES, STORE, TYPES, TYPE_LABELS } from "../lib/store";
+import Logo from "./Logo";
 
-const Footer = () => {
-  return (
-    <footer className="mt-24">
-      <div className="grid grid-cols-1 sm:grid-cols-[3fr_1fr_1fr] gap-12 text-sm">
+const LinkList = ({ title, links }) => (
+  <div>
+    <h3 className="font-semibold">{title}</h3>
+    <ul className="mt-3 text-soft">
+      {links.map(([label, to]) => (
+        <li key={to}>
+          <Link to={to} viewTransition className="inline-block py-1.5 hover:text-ink">
+            {label}
+          </Link>
+        </li>
+      ))}
+    </ul>
+  </div>
+);
 
-        {/* Company Info */}
-        <div>
-          <img className="mb-5 w-32" src={assets.logo} alt="Logo" />
-
-          <p className="w-full md:w-2/3 text-gray-600 leading-6">
-            Welcome to our online store. We offer high-quality fashion,
-            accessories, and lifestyle products with fast delivery and secure
-            shopping. Our goal is to provide the best shopping experience for
-            every customer.
-          </p>
-        </div>
-
-        {/* Company Links */}
-        <div>
-          <h3 className="text-xl font-medium mb-5">COMPANY</h3>
-
-          <ul className="flex flex-col gap-2 text-gray-600">
-            <li>Home</li>
-            <li>Collection</li>
-            <li>About Us</li>
-            <li>Contact</li>
-            <li>Privacy Policy</li>
-          </ul>
-        </div>
-
-        {/* Contact */}
-        <div>
-          <h3 className="text-xl font-medium mb-5">GET IN TOUCH</h3>
-
-          <ul className="flex flex-col gap-2 text-gray-600">
-            <li>+91 98765 43210</li>
-            <li>support@yourstore.com</li>
-            <li>Mon - Sat | 9:00 AM - 8:00 PM</li>
-          </ul>
-        </div>
-
-      </div>
-
-      <div>
-        <hr className="my-8" />
-
-        <p className="py-5 text-sm text-center text-gray-500">
-          © {new Date().getFullYear()} YourStore. All Rights Reserved.
+const Footer = () => (
+  <footer className="mt-20 border-t border-line lg:mt-28">
+    <div className="shell grid grid-cols-2 gap-10 py-14 md:grid-cols-4">
+      <div className="col-span-2 md:col-span-1">
+        <Logo />
+        <p className="mt-4 max-w-xs text-soft">
+          Everyday clothing for women, men and kids.
         </p>
       </div>
-    </footer>
-  );
-};
+      <LinkList
+        title="Shop"
+        links={[
+          ...CATEGORIES.map((c) => [c, `/collection?category=${c}`]),
+          ...TYPES.map((t) => [TYPE_LABELS[t], `/collection?type=${t}`]),
+        ]}
+      />
+      <LinkList
+        title="Help"
+        links={[
+          ["Your orders", "/orders"],
+          ["Wishlist", "/wishlist"],
+          ["About", "/about"],
+          ["Contact", "/contact"],
+        ]}
+      />
+      <div className="col-span-2 md:col-span-1">
+        <h3 className="font-semibold">Talk to us</h3>
+        <address className="mt-3 flex flex-col items-start not-italic text-soft">
+          <a className="py-1.5 hover:text-ink" href={`tel:${STORE.phone.replace(/\s/g, "")}`}>
+            {STORE.phone}
+          </a>
+          <a className="py-1.5 hover:text-ink" href={`mailto:${STORE.email}`}>
+            {STORE.email}
+          </a>
+          <span className="py-1.5">{STORE.hours}</span>
+        </address>
+      </div>
+    </div>
+    <p className="shell pb-8 text-sm text-soft">
+      © {new Date().getFullYear()} {STORE.name}
+    </p>
+  </footer>
+);
 
 export default Footer;

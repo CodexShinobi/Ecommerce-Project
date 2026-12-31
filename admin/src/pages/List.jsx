@@ -1,99 +1,87 @@
-import React, { useEffect, useState } from "react";
-import axios from "axios";
-import { backendUrl, currency } from "../App";
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { toast } from "react-toastify";
+import { formatPrice, request } from "../api";
 
-const List = ({ token }) => {
-  const [list, setList] = useState([]);
-
-  const fetchList = async () => {
-    try {
-      const response = await axios.get(backendUrl + "/api/product/list");
-
-      if (response.data.success) {
-        setList(response.data.products);
-      } else {
-        toast.error(response.data.message);
-      }
-    } catch (error) {
-      console.log(error);
-      toast.error(error.message);
-    }
-  };
-
-  const removeProduct = async (id) => {
-    try {
-      const response = await axios.post(
-        backendUrl + "/api/product/remove",
-        { id },
-        {
-          headers: {
-            token,
-          },
-        }
-      );
-
-      if (response.data.success) {
-        toast.success(response.data.message);
-        fetchList();
-      } else {
-        toast.error(response.data.message);
-      }
-    } catch (error) {
-      console.log(error);
-      toast.error(error.message);
-    }
-  };
+const List = () => {
+  const [products, setProducts] = useState(null);
+  const [error, setError] = useState("");
+  const [query, setQuery] = useState("");
 
   useEffect(() => {
-    fetchList();
+    request("get", "/product/list")
+      .then((data) => setProducts(data.products))
+      .catch((failure) => setError(failure.message));
   }, []);
+
+  const remove = async (product) => {
+    if (!window.confirm(`Delete "${product.name}"? This can't be undone.`)) return;
+    try {
+      await request("post", "/product/remove", { id: product._id });
+      setProducts((current) => current.filter((p) => p._id !== product._id));
+      toast.success("Product deleted");
+    } catch (failure) {
+      toast.error(failure.message);
+    }
+  };
+
+  if (error) return <p role="alert">{error}</p>;
+  if (!products) return <p role="status">Loading products…</p>;
+
+  const shown = products.filter((p) =>
+    p.name.toLowerCase().includes(query.trim().toLowerCase())
+  );
 
   return (
     <>
-      <p className="mb-2 text-lg font-semibold">All Products List</p>
-
-      <div className="flex flex-col gap-2">
-        {/* Header */}
-        <div className="hidden md:grid grid-cols-[0.8fr_2fr_1fr_1fr_1fr_0.5fr] items-center py-2 px-3 border bg-gray-100 text-sm font-medium">
-          <span>Image</span>
-          <span>Name</span>
-          <span>Category</span>
-          <span>Price</span>
-          <span>Stock</span>
-          <span>Action</span>
-        </div>
-
-        {/* Products */}
-        {list.map((item) => (
-          <div
-            key={item._id}
-            className="grid grid-cols-[0.8fr_2fr_1fr_1fr_1fr_0.5fr] items-center gap-2 py-2 px-3 border text-sm"
-          >
-            <img
-              className="w-14 h-14 object-cover"
-              src={item.image[0]}
-              alt={item.name}
-            />
-
-            <p>{item.name}</p>
-
-            <p>{item.category}</p>
-            <p>{currency}</p>
-
-            <p>₹{item.price}</p>
-
-            <p>{item.sizes.join(", ")}</p>
-
-            <button
-              onClick={() => removeProduct(item._id)}
-              className="text-red-600 font-bold hover:text-red-800"
-            >
-              X
-            </button>
-          </div>
-        ))}
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+        <h1>Products ({products.length})</h1>
+        <input
+          type="search"
+          aria-label="Search products"
+          placeholder="Search by name"
+          className="field sm:w-72"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+        />
       </div>
+
+      {products.length === 0 ? (
+        <Link to="/add" className="btn">Add your first product</Link>
+      ) : (
+        <div className="card overflow-x-auto">
+          <table className="w-full min-w-[44rem] text-left">
+            <thead className="border-b border-line text-sm text-soft">
+              <tr>
+                {["Product", "Category", "Sizes", "Price", ""].map((heading) => (
+                  <th key={heading} className="px-4 py-3 font-medium">{heading || <span className="sr-only">Actions</span>}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {shown.map((product) => (
+                <tr key={product._id} className="border-b border-line last:border-0">
+                  <td className="px-4 py-3">
+                    <span className="flex items-center gap-4 font-medium">
+                      <img src={product.image[0]} alt="" loading="lazy" className="h-16 w-14 rounded-md bg-mist object-cover" />
+                      {product.name}
+                    </span>
+                  </td>
+                  <td className="px-4 py-3">{product.category}, {product.subCategory.toLowerCase()}</td>
+                  <td className="px-4 py-3">{product.sizes.join(", ")}</td>
+                  <td className="px-4 py-3 tabular-nums">{formatPrice(product.price)}</td>
+                  <td className="px-4 py-3 text-right">
+                    <button type="button" aria-label={`Delete ${product.name}`} onClick={() => remove(product)} className="py-2 font-medium text-danger hover:underline">
+                      Delete
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {shown.length === 0 && <p className="p-6 text-soft">No products match “{query}”.</p>}
+        </div>
+      )}
     </>
   );
 };

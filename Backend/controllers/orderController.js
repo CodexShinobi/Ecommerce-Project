@@ -1,300 +1,271 @@
-import orderModel from "../models/orderModel.js";
-import userModel from "../models/userModel.js";
-
+import crypto from "crypto";
+import mongoose from "mongoose";
 import Stripe from "stripe";
 import Razorpay from "razorpay";
-import crypto from "crypto";
-// import products from "razorpay/dist/types/products.js";
-const currency='inr'
-const deliveryCharge = 50;
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
+import orderModel from "../models/orderModel.js";
+import productModel from "../models/productModel.js";
+import userModel from "../models/userModel.js";
 
-const razorpay = new Razorpay({
-  key_id: process.env.RAZORPAY_KEY_ID,
-  key_secret: process.env.RAZORPAY_KEY_SECRET,
-});
-// ================================
-const placeOrder = async (req, res) => {
-  try {
-    
+const CURRENCY = "inr";
+const DELIVERY_CHARGE = 50;
+const MAX_QUANTITY = 10;
+const ADDRESS_FIELDS = [
+  "firstName",
+  "lastName",
+  "email",
+  "street",
+  "city",
+  "state",
+  "zipcode",
+  "country",
+  "phone",
+];
+const STATUSES = [
+  "Order Placed",
+  "Packing",
+  "Shipped",
+  "Out for Delivery",
+  "Delivered",
+];
 
-    
-    const userId = req.userId;
-const { items, amount, address } = req.body;
+const httpError = (status, message) =>
+  Object.assign(new Error(message), { status });
 
-    const orderData = {
-      userId,
-      items,
-      amount,
-      address,
-      paymentMethod: "COD",
-      payment: false,
-      date: Date.now(),
-    };
-
-    const newOrder = new orderModel(orderData);
-
-    await newOrder.save();
-
-    // Clear User Cart
-    await userModel.findByIdAndUpdate(userId, {
-      cartData: {}
-    })
-
-    res.json({
-      success: true,
-      message: "Order Placed Successfully",
-    });
-  } catch (error) {
-    console.log(error);
-
-    res.status(500).json({
-      success: false,
-      message: error.message,
-    });
+// Created on first use so a missing key only affects its own payment method.
+let stripeClient;
+const getStripe = () => {
+  if (!process.env.STRIPE_SECRET_KEY) {
+    throw httpError(503, "Card payment is not available right now.");
   }
+  return (stripeClient ??= new Stripe(process.env.STRIPE_SECRET_KEY));
+};
+
+// RAZOR_PAY_SECRET is the older name used in existing .env files.
+const razorpaySecret = () =>
+  process.env.RAZORPAY_KEY_SECRET || process.env.RAZOR_PAY_SECRET;
+
+let razorpayClient;
+const getRazorpay = () => {
+  if (!process.env.RAZORPAY_KEY_ID || !razorpaySecret()) {
+    throw httpError(503, "Razorpay is not available right now.");
+  }
+  return (razorpayClient ??= new Razorpay({
+    key_id: process.env.RAZORPAY_KEY_ID,
+    key_secret: razorpaySecret(),
+  }));
+};
+
+const readAddress = (input) => {
+  const address = {};
+  for (const field of ADDRESS_FIELDS) {
+    const value = input?.[field];
+    if (typeof value !== "string" || !value.trim()) {
+      throw httpError(400, "Please complete every delivery field.");
+    }
+    address[field] = value.trim().slice(0, 200);
+  }
+  return address;
+};
+
+// Names and prices always come from the database, never from the browser.
+const buildOrder = async (req, paymentMethod) => {
+  const { items, address } = req.body;
+
+  if (!Array.isArray(items) || items.length === 0 || items.length > 50) {
+    throw httpError(400, "Your cart is empty.");
+  }
+
+  const ids = items.map((item) => String(item?._id));
+  if (!ids.every((id) => mongoose.isObjectIdOrHexString(id))) {
+    throw httpError(400, "Your cart contains an unknown product.");
+  }
+
+  const products = await productModel
+    .find({ _id: mongoose.trusted({ $in: ids }) })
+    .lean();
+  const byId = new Map(products.map((product) => [String(product._id), product]));
+
+  const lines = items.map(({ _id, size, quantity }) => {
+    const product = byId.get(String(_id));
+    if (!product || !product.sizes.includes(size)) {
+      throw httpError(400, "An item in your cart is no longer available.");
+    }
+    if (!Number.isInteger(quantity) || quantity < 1 || quantity > MAX_QUANTITY) {
+      throw httpError(400, `Choose between 1 and ${MAX_QUANTITY} of each item.`);
+    }
+    return {
+      _id: String(product._id),
+      name: product.name,
+      price: product.price,
+      image: product.image,
+      size,
+      quantity,
+    };
+  });
+
+  const subtotal = lines.reduce(
+    (sum, line) => sum + line.price * line.quantity,
+    0
+  );
+
+  return new orderModel({
+    userId: req.userId,
+    items: lines,
+    amount: subtotal + DELIVERY_CHARGE,
+    address: readAddress(address),
+    paymentMethod,
+    payment: false,
+    date: Date.now(),
+  });
+};
+
+const clearCart = (userId) =>
+  userModel.updateOne({ _id: userId }, { $set: { cartData: {} } });
+
+const toMinorUnits = (amount) => Math.round(amount * 100);
+
+const placeOrder = async (req, res) => {
+  const order = await buildOrder(req, "COD");
+  await order.save();
+  await clearCart(req.userId);
+  res.json({ success: true, message: "Order placed" });
 };
 
 const placeOrderStripe = async (req, res) => {
-  try {
-    const userId = req.userId;
-    const { items, amount, address } = req.body;
+  const stripe = getStripe();
+  const order = await buildOrder(req, "Stripe");
+  const origin = process.env.FRONTEND_URL || req.headers.origin;
 
-    const { origin } = req.headers;
+  const lineItem = (name, price, quantity) => ({
+    price_data: {
+      currency: CURRENCY,
+      product_data: { name },
+      unit_amount: toMinorUnits(price),
+    },
+    quantity,
+  });
 
-    const orderData = {
-      userId,
-      items,
-      amount,
-      address,
-      paymentMethod: "Stripe",
-      payment: false,
-      date: Date.now(),
-    };
+  const session = await stripe.checkout.sessions.create({
+    mode: "payment",
+    success_url: `${origin}/verify?success=true&orderId=${order._id}`,
+    cancel_url: `${origin}/verify?success=false&orderId=${order._id}`,
+    line_items: [
+      ...order.items.map((item) =>
+        lineItem(item.name, item.price, item.quantity)
+      ),
+      lineItem("Delivery", DELIVERY_CHARGE, 1),
+    ],
+  });
 
-    const newOrder = new orderModel(orderData);
-    await newOrder.save();
-
-    const line_items = items.map((item) => ({
-      price_data: {
-        currency: currency,
-        product_data: {
-          name: item.name,
-        },
-        unit_amount: item.price * 100,
-      },
-      quantity: item.quantity,
-    }));
-
-    line_items.push({
-      price_data: {
-        currency: currency,
-        product_data: {
-          name: "Delivery Charges",
-        },
-        unit_amount: deliveryCharge * 100,
-      },
-      quantity: 1,
-    });
-
-    const session = await stripe.checkout.sessions.create({
-      success_url: `${origin}/verify?success=true&orderId=${newOrder._id}`,
-      cancel_url: `${origin}/verify?success=false&orderId=${newOrder._id}`,
-      line_items,
-      mode: "payment",
-    });
-
-    return res.json({
-      success: true,
-      session_url: session.url,
-    });
-
-  } catch (error) {
-    console.log(error);
-
-    return res.status(500).json({
-      success: false,
-      message: error.message,
-    });
-  }
+  order.paymentRef = session.id;
+  await order.save();
+  res.json({ success: true, session_url: session.url });
 };
-
-
 
 const verifyStripe = async (req, res) => {
-  try {
-    const { orderId, success } = req.body;
-    const userId = req.userId;
+  const { orderId } = req.body;
+  if (typeof orderId !== "string" || !mongoose.isObjectIdOrHexString(orderId)) {
+    throw httpError(400, "Unknown order.");
+  }
 
-    if (success === "true") {
-      await orderModel.findByIdAndUpdate(orderId, {
-        payment: true,
-      });
+  const order = await orderModel.findOne({
+    _id: orderId,
+    userId: req.userId,
+    paymentMethod: "Stripe",
+  });
+  if (!order?.paymentRef) throw httpError(404, "Order not found.");
 
-      await userModel.findByIdAndUpdate(userId, {
-        cartData: {},
-      });
+  if (!order.payment) {
+    // Stripe is the only source of truth; the URL parameters are not.
+    const session = await getStripe().checkout.sessions.retrieve(
+      order.paymentRef
+    );
 
-      return res.json({
-        success: true,
-      });
-    } else {
-      await orderModel.findByIdAndDelete(orderId);
-
+    if (session.payment_status !== "paid") {
       return res.json({
         success: false,
+        message: "Payment was not completed. Your cart is unchanged.",
       });
     }
-  } catch (error) {
-    console.log(error);
 
-    return res.json({
-      success: false,
-      message: error.message,
-    });
+    order.payment = true;
+    await order.save();
+    await clearCart(req.userId);
   }
+
+  res.json({ success: true });
 };
+
 const placeOrderRazorpay = async (req, res) => {
-  try {
-    const userId = req.userId;
-    const { items, amount, address } = req.body;
+  const razorpay = getRazorpay();
+  const order = await buildOrder(req, "Razorpay");
 
-    const orderData = {
-      userId,
-      items,
-      amount,
-      address,
-      paymentMethod: "Razorpay",
-      payment: false,
-      date: Date.now(),
-    };
+  const payment = await razorpay.orders.create({
+    amount: toMinorUnits(order.amount),
+    currency: CURRENCY.toUpperCase(),
+    receipt: String(order._id),
+  });
 
-    const newOrder = await orderModel.create(orderData);
-
-    const options = {
-      amount: amount * 100,
-      currency: currency.toUpperCase(),
-      receipt: newOrder._id.toString(),
-    };
-
-    razorpay.orders.create(options, (error, order) => {
-      if (error) {
-        console.log(error);
-
-        return res.json({
-          success: false,
-          message: error.message,
-        });
-      }
-
-      return res.json({
-        success: true,
-        order,
-      });
-    });
-
-  } catch (error) {
-    console.log(error);
-
-    return res.json({
-      success: false,
-      message: error.message,
-    });
-  }
+  order.paymentRef = payment.id;
+  await order.save();
+  res.json({ success: true, order: payment });
 };
 
 const verifyRazorpay = async (req, res) => {
-  try {
-    const { userId, razorpay_order_id } = req.body;
+  const { razorpay_order_id, razorpay_payment_id, razorpay_signature } =
+    req.body;
+  const secret = razorpaySecret();
+  if (!secret) throw httpError(503, "Razorpay is not available right now.");
 
-    const orderInfo = await razorpay.orders.fetch(razorpay_order_id);
+  const expected = crypto
+    .createHmac("sha256", secret)
+    .update(`${razorpay_order_id}|${razorpay_payment_id}`)
+    .digest();
+  const received = Buffer.from(String(razorpay_signature), "hex");
 
-    console.log(orderInfo);
-
-    return res.json({
-      success: true,
-      orderInfo,
-    });
-
-  } catch (error) {
-    console.log(error);
-
-    return res.json({
-      success: false,
-      message: error.message,
-    });
+  if (
+    received.length !== expected.length ||
+    !crypto.timingSafeEqual(received, expected)
+  ) {
+    throw httpError(400, "Payment could not be verified.");
   }
-};
-// ================================
-// Place Order (Cash On Delivery)
 
-// ================================
-// User Orders
-// ================================
+  const order = await orderModel.findOneAndUpdate(
+    {
+      paymentRef: String(razorpay_order_id),
+      userId: req.userId,
+      paymentMethod: "Razorpay",
+    },
+    { $set: { payment: true } }
+  );
+  if (!order) throw httpError(404, "Order not found.");
+
+  await clearCart(req.userId);
+  res.json({ success: true });
+};
+
 const userOrders = async (req, res) => {
-  try {
-    const userId = req.userId;
-
-    const orders = await orderModel.find({ userId });
-
-    res.json({
-      success: true,
-      orders,
-    });
-  } catch (error) {
-    console.log(error);
-
-    res.json({
-      success: false,
-      message: error.message,
-    });
-  }
+  const orders = await orderModel
+    .find({ userId: req.userId })
+    .sort({ date: -1 })
+    .lean();
+  res.json({ success: true, orders });
 };
 
-// ================================
-// Admin - All Orders
-// ================================
 const allOrders = async (req, res) => {
-  try {
-    const orders = await orderModel.find({});
-
-    res.json({
-      success: true,
-      orders,
-    });
-  } catch (error) {
-    console.log(error);
-
-    res.status(500).json({
-      success: false,
-      message: error.message,
-    });
-  }
+  const orders = await orderModel.find({}).sort({ date: -1 }).lean();
+  res.json({ success: true, orders });
 };
 
-// ================================
-// Update Order Status
-// ================================
 const updateStatus = async (req, res) => {
-  try {
-    const { orderId, status } = req.body;
-
-    await orderModel.findByIdAndUpdate(orderId, {
-      status,
-    });
-
-    res.json({
-      success: true,
-      message: "Order Status Updated",
-    });
-  } catch (error) {
-    console.log(error);
-
-    res.status(500).json({
-      success: false,
-      message: error.message,
-    });
+  const { orderId, status } = req.body;
+  if (!mongoose.isObjectIdOrHexString(orderId) || !STATUSES.includes(status)) {
+    throw httpError(400, "Invalid order or status.");
   }
+
+  const order = await orderModel.findByIdAndUpdate(orderId, { status });
+  if (!order) throw httpError(404, "Order not found.");
+  res.json({ success: true, message: "Order status updated" });
 };
 
 export {

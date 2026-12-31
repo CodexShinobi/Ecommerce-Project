@@ -1,35 +1,16 @@
 import jwt from "jsonwebtoken";
 
-const authUser = async (req, res, next) => {
+const authUser = (req, res, next) => {
   try {
-    const { token } = req.headers;
-
-    console.log("Token:", token);
-
-    if (!token) {
-      return res.json({
-        success: false,
-        message: "Not Authorized. Please Login Again.",
-      });
-    }
-
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-
-    console.log("Decoded Token:", decoded);
-
-    req.userId = decoded.id;
-
-    console.log("User ID:", req.userId);
-
-    next();
-  } catch (error) {
-    console.log(error);
-
-    return res.json({
-      success: false,
-      message: error.message,
-    });
+    const { id } = jwt.verify(req.headers.token, process.env.JWT_SECRET);
+    if (!id) throw new Error("Not a customer token");
+    req.userId = id;
+  } catch {
+    return res
+      .status(401)
+      .json({ success: false, message: "Please log in again." });
   }
+  next();
 };
 
 export default authUser;
